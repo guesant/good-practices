@@ -18,6 +18,7 @@ Este README contém dois checklists: práticas gerais para projetos de código p
 - [Checklist II: práticas para projetos open source e comunitários](#checklist-ii-projetos-open-source-e-comunitários)
 - [Fundamentos, documentação, licenças, créditos e governança de equipe](#1-identidade-e-preparação-do-projeto)
 - [Conformidade técnica, tooling e quality gates](#11-conformidade-técnica-automatizada)
+- [Organização da raiz, `.config/`, `.local/`, `.cache/` e `.build/`](#1114-organização-da-raiz-pastas-de-configuração-e-artefatos)
 - [Referenciais de qualidade, segurança e gestão](#12-normas-e-referenciais-de-qualidade-e-conformidade)
 - [Serviços, APIs, dados e operação](#13-operação-apis-dados-e-entrega-quando-aplicável)
 - [GitHub: merges, rulesets, .github, CODEOWNERS, badges e políticas](#16-perfil-de-configurações-do-github-e-arquivos-obrigatórios-por-contexto)
@@ -464,6 +465,92 @@ Como exemplo, usar um job agregador de CI que depende dos checks obrigatórios, 
 - [ ] Revisar a checklist conforme a evolução das ferramentas e do projeto.
 
 **Critério de aceite da seção:** evidência verificável de configuração e execução para cada requisito aplicável, com responsáveis, tratamento de exceções e revisão periódica. A presente checklist não equivale a certificação de segurança ou aprovação formal de tecnologia.
+
+### 11.14. Organização da raiz, pastas de configuração e artefatos
+
+A raiz do projeto deve privilegiar **entradas essenciais e diretórios de produto**, não uma coleção de configurações e arquivos gerados. A organização abaixo é uma **convenção recomendada**, aplicável a projetos públicos, privados e equipes. Os caminhos não são universais e precisam respeitar o funcionamento real das ferramentas.
+
+| Diretório | Responsabilidade | Versionamento padrão |
+| --- | --- | --- |
+| `.config/` | Configuração compartilhada de tooling, scripts, regras e políticas | **Sim**, exceto dependências instaladas e dados locais |
+| `.local/` | Estado e configurações específicos da máquina/desenvolvedor | **Não** |
+| `.cache/` | Cache descartável e dados intermediários reutilizáveis | **Não** |
+| `.build/` | Saídas de build e artefatos compilados/empacotados | **Não**, salvo distribuição ou necessidade justificada |
+| `.tmp/` | Temporários de curta duração | Não |
+| `.reports/` e `.coverage/` | Relatórios e métricas geradas | Normalmente não; publicar como artefatos da CI quando pertinente |
+
+#### Checklist de organização e isolamento
+
+- [ ] Definir uma convenção explícita para manter a raiz do repositório enxuta, previsível e fácil de navegar, sem sacrificar descoberta de ferramentas ou requisitos de publicação.
+- [ ] Reservar a raiz, preferencialmente, para pontos de entrada e metadados essenciais: `README.md`, licença, arquivos reconhecidos pelo Git, manifests inevitáveis, comandos de trabalho e pastas de produto.
+- [ ] Concentrar configurações compartilhadas e **versionadas** em `.config/` quando as ferramentas suportarem caminhos personalizados, como ESLint, Prettier, Stylelint, ast-grep, linters de YAML, scanners, Compose e scripts de qualidade.
+- [ ] Separar configurações comuns, scripts, políticas, ferramentas auxiliares e dados de tooling em subdiretórios coerentes dentro de `.config/`, em vez de acumular dezenas de arquivos soltos.
+- [ ] Usar `.local/` para estado local específico de cada desenvolvedor, overrides não compartilhados e dados temporários de execução, mantendo-o fora do controle de versão.
+- [ ] Não tratar `.local/` ou `.gitignore` como cofre de segredos; usar secret manager, permissões adequadas e credenciais efêmeras quando possível.
+- [ ] Usar `.cache/` para caches descartáveis de ferramentas, downloads reutilizáveis e resultados intermediários, com regras de limpeza e invalidação quando necessário.
+- [ ] Usar `.build/` para saídas **geradas** da compilação, empacotamento e outras etapas de build, sempre que o framework permitir configurar o destino.
+- [ ] Distinguir `.cache/` (aceleração descartável), `.build/` (artefatos gerados), `.local/` (estado específico da máquina) e `.config/` (configuração compartilhada versionada).
+- [ ] Considerar `.tmp/`, `.reports/`, `.coverage/` ou nomes equivalentes para temporários, relatórios e cobertura somente quando houver benefício claro; não criar diretórios vazios sem finalidade.
+- [ ] Configurar o destino efetivo de cada ferramenta por opção de CLI, variável de ambiente, arquivo de configuração ou plugin, em vez de apenas mover arquivos e quebrar o funcionamento.
+- [ ] Respeitar caminhos obrigatórios ou convencionais quando a ferramenta não suporta relocação: `.github/`, `LICENSE`, `.gitignore`, `package.json`, workspaces, manifests e outros conforme ecossistema.
+- [ ] Manter `src/`, `app/`, `packages/`, `website/`, `docs/` ou pastas equivalentes de código e documentação identificáveis; ocultar indiscriminadamente conteúdo não melhora manutenção.
+- [ ] Usar `justfile`, Make, npm scripts ou outro ponto de entrada simples para expor comandos comuns sem obrigar colaboradores a conhecer a estrutura interna de `.config/`.
+- [ ] Verificar que IDEs, language servers, plugins, CLI, scanners e testes ainda encontram as configurações movidas, inclusive quando executados fora da raiz.
+- [ ] Atualizar caminhos relativos em imports, `extends`, tsconfig, workspaces, Dockerfiles, Compose, pipelines, aliases, geração de código e scripts após reorganizar diretórios.
+- [ ] Usar padrões ancorados no `.gitignore` (como `/.local/`, `/.cache/` e `/.build/`) para ignorar artefatos do projeto sem ocultar inadvertidamente arquivos de mesmo nome em outros diretórios.
+- [ ] Configurar `.dockerignore` para impedir inclusão acidental de segredos locais, caches, builds antigos e dependências no contexto de build do container.
+- [ ] Testar exceções em `.dockerignore` quando uma etapa de build realmente exigir artefatos prévios, sem abrir acesso irrestrito ao diretório local.
+- [ ] Confirmar com `git check-ignore -v` e `git status --ignored` quais diretórios são ignorados e se não há arquivos gerados ou sensíveis rastreados.
+- [ ] Remover do índice arquivos gerados que já estiverem versionados indevidamente, preservando a cópia local conforme necessário; se houve vazamento de segredo, revogar e rotacionar as credenciais.
+- [ ] Definir permissões, limpeza e retenção adequadas para `.local/`, `.cache/`, `.build/` e relatórios, sobretudo quando eles contêm dados de testes ou logs sensíveis.
+- [ ] Evitar depender de cache ou estado local oculto para uma compilação correta; CI e novos colaboradores devem conseguir reconstruir o projeto em ambiente limpo.
+- [ ] Separar diretórios de artefatos por ambiente, arquitetura ou job quando builds paralelos puderem sobrescrever resultados.
+- [ ] Mapear diretórios de build e cache adequadamente em Docker e CI, evitando montagens excessivamente amplas, usuários root e vazamento de dados entre pipelines.
+- [ ] Preferir caminhos portáveis e relativos ao repositório; considerar `XDG_CACHE_HOME` e outras convenções do SO quando suportadas, sem confundir a convenção local do projeto com o padrão XDG global.
+- [ ] Documentar de forma breve a finalidade, se é versionado e como regenerar ou limpar cada diretório relevante.
+- [ ] Revisar periodicamente a raiz e impedir a criação não intencional de logs, backups, dumps, relatórios ou caches de ferramentas em locais não previstos.
+- [ ] Não impor a mesma hierarquia a todo ecossistema: adaptar nomes e localizações à convenção do framework, ao package manager e às ferramentas de publicação.
+- [ ] Executar build, testes, lint, container build e workflow de CI após mudanças de layout para comprovar que os caminhos e arquivos continuam corretos.
+
+#### Estrutura ilustrativa
+
+```text
+projeto/
+├── .config/
+│   ├── ast-grep/
+│   ├── container/
+│   ├── scripts/
+│   ├── eslint.config.js
+│   ├── compose.yaml
+│   └── prettier.config.js
+├── .github/
+├── .local/                 # ambiente local, ignorado
+├── .cache/                 # cache, ignorado
+├── .build/                 # saída de build, ignorada
+├── src/                    # código-fonte do produto
+├── .dockerignore
+├── .gitignore
+├── LICENSE
+├── README.md
+└── justfile
+```
+
+As três pastas de runtime podem **não existir no repositório Git**: são criadas localmente ou durante o build. Configurações que ferramentas só descobrem na raiz devem permanecer lá, ou receber flags explícitas e testes de integração. A pasta `.config/` não substitui `.github/` nem o manifesto exigido pelo gerenciador de pacotes.
+
+#### Exemplo de exclusões
+
+```gitignore
+/.local/
+/.cache/
+/.build/
+/.tmp/
+/.reports/
+/.coverage/
+```
+
+**No `.dockerignore`**, considerar os mesmos diretórios gerados, além de `.git`, caches e dependências locais, de acordo com o contexto de build. Evite copiar as exclusões sem testar: há imagens que necessitam de artefatos previamente construídos.
+
+**Validação prática:** confirmar `git check-ignore -v .local/ .cache/ .build/`, executar os comandos usuais via `justfile` ou equivalente, construir o projeto em checkout limpo e revisar se os artefatos surgem apenas nos diretórios previstos. O objetivo é **reduzir complexidade visível sem introduzir complexidade escondida**.
 
 ## 12. Normas e referenciais de qualidade e conformidade
 
