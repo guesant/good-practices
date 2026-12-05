@@ -32,6 +32,9 @@ Este README contém dois checklists: práticas gerais para projetos de código p
 - [Catálogo de controles, schema e perfis por projeto](#anexo-c)
 - [Diátaxis, documentação orientada ao leitor, guias de escrita técnica e Vale](#25-arquitetura-da-documentação-diátaxis-escrita-técnica-e-voz-editorial)
 
+- [26. Desenvolvimento evolutivo, requisitos, produto e GitHub Projects](#26-desenvolvimento-evolutivo-engenharia-de-requisitos-e-gestão-do-trabalho)
+- [Anexo P: metodologia, diagramas, templates e bibliografia comentada](#anexo-p)
+
 **Anexos de referência:** [GitHub e README](#anexo-f) · [Hardening](#anexo-i) · [Normas em controles e requisitos não funcionais](#anexo-j) · [Ferramentas](#anexo-k) · [Créditos e licenças](#anexo-d) · [Pré-implantação e operação contínua](#anexo-g) · [Entrega segura e processamento em segundo plano](#anexo-h) · [Contratos/ASVS/SAMM e resiliência](#anexo-b) · [FinOps, DNS e descomissionamento](#anexo-e) · [Testes, acessibilidade, privacidade e IA](#anexo-a) · [Catálogo e perfis](#anexo-c).
 
 **Aplicação:** classificar controles como aplicáveis, não aplicáveis ou pendentes de análise; vincular risco, prioridade, responsável, evidência e data de revisão. A existência de um item ou de uma configuração não comprova sua implementação.
@@ -2636,6 +2639,33 @@ O uso do Vale **não significa** que toda regra dos guias Google/Microsoft/IBM e
 
 **Critério de aceite da documentação:** uma página deve ser apropriada ao leitor e ao tipo, estar tecnicamente correta para a versão declarada, ter pré-requisitos e riscos explícitos quando houver, possuir exemplos que possam ser reproduzidos ou claramente ilustrativos, ser acessível, pesquisável e mantida junto ao produto. Itens não aplicáveis precisam de justificativa.
 
+## 26. Desenvolvimento evolutivo, engenharia de requisitos e gestão do trabalho
+
+**Referência:** [Anexo P](#anexo-p), que reúne fundamentos, diagramas, modelos de documentos, práticas de engenharia e documentação oficial do GitHub.
+
+Aplicar de forma proporcional ao risco e à maturidade do projeto. A separação entre conhecimento, especificações e trabalho pode existir em qualquer ferramenta. GitHub Issues e Projects constituem uma implementação possível, não uma exigência metodológica.
+
+- [ ] Definir visão, atores, objetivos e critérios de sucesso, distinguindo necessidades de soluções.
+- [ ] Manter planejamento orientado a resultados, com detalhamento progressivo de Now, Next e Later.
+- [ ] Selecionar incrementos verticais utilizáveis, incluindo exceções e requisitos de qualidade essenciais.
+- [ ] Separar Knowledge, Specification e Work Item, com ciclos de vida independentes.
+- [ ] Distinguir vigência da especificação, cobertura de implementação e estado do trabalho.
+- [ ] Identificar requisitos funcionais, de qualidade e restrições verificáveis, evitando duplicação.
+- [ ] Definir granularidade adequada para capacidades, casos de uso, funcionalidades, requisitos, slices e tarefas.
+- [ ] Registrar decisões arquiteturais relevantes com contexto, alternativas e consequências.
+- [ ] Rastrear objetivos, especificações, trabalho, testes, PRs e releases conforme risco e utilidade.
+- [ ] Manter hierarquia somente para composição e dependências somente para bloqueios reais.
+- [ ] Se usar GitHub Issues como fonte normativa, definir tipos, campos, labels e regras de encerramento.
+- [ ] Se usar GitHub Projects, configurar visualizações distintas de documentação, planejamento e execução.
+- [ ] Excluir conhecimento e especificações permanentes de métricas de conclusão, WIP e progresso de entregas.
+- [ ] Criar templates de issues e PRs proporcionais à complexidade, com critérios de aceitação e verificação.
+- [ ] Revisar automações para não fechar, arquivar ou marcar como concluídas especificações vigentes.
+- [ ] Preservar snapshots de especificações associadas a releases e evidências de verificação.
+- [ ] Validar hipóteses com usuários e revisar o roadmap conforme aprendizado.
+- [ ] Revisar periodicamente o custo do processo, removendo etapas e metadados sem utilidade.
+
+Consultar o anexo para exemplos e critérios detalhados, incluindo os 21 tipos de issue e seus modelos.
+
 ## Checklist II. Projetos open source e comunitários
 
 Este checklist é **complementar** ao [Checklist I](#checklist-i-boas-práticas-gerais-projetos-públicos-ou-privados). Aplica-se a projetos licenciados como open source e comunidades que recebem contribuições externas. **Código visível publicamente não é sinônimo de open source**. Projetos privados e públicos de código fechado aplicam as práticas gerais; projetos open source aplicam as práticas gerais e estas adicionais. Avalie cada controle pelo contexto.
@@ -4677,3 +4707,1464 @@ As verificações e evidências individuais já estão integralmente nas seçõe
 | `AIG-18` | `ai` | https://genai.owasp.org/llm-top-10/ |
 | `AIG-19` | `ai` | https://genai.owasp.org/llm-top-10/ |
 
+## Anexo P
+
+**Metodologia de desenvolvimento evolutivo, engenharia de requisitos, documentação viva e organização do trabalho no GitHub**
+
+> Referência de desenvolvimento, engenharia de requisitos, documentação viva e organização do trabalho em projetos de software.
+
+### 1. Propósito e escopo
+
+Esta metodologia estabelece como formular objetivos, documentar o comportamento esperado, planejar entregas, registrar decisões e organizar o desenvolvimento de produtos de software de diferentes domínios.
+
+Combina engenharia de software, requisitos, produto e arquitetura evolutiva. A taxonomia e os estados são adaptações próprias, não adoção integral de um framework.
+
+Os exemplos usam uma biblioteca fictícia. Números de issues, versões, fluxos, áreas e resultados são ilustrativos, não requisitos aprovados, compromissos de release ou evidência de implementação. A organização de especificações como issues é uma opção de arquitetura da informação, não uma obrigação das metodologias citadas. Em projetos regulados ou com requisitos de auditoria, pode ser necessário um sistema de gestão de requisitos ou documentação com baselines formais.
+
+#### 1.1. Princípios fundamentais
+
+- O valor para o usuário precede a escolha da solução.
+- O produto evolui por incrementos coerentes, com feedback e revisão de hipóteses.
+- O nível de detalhe deve ser proporcional à proximidade da entrega, ao risco e ao conhecimento disponível.
+- Especificações descrevem o produto. Unidades de trabalho descrevem mudanças no produto ou em seu processo de desenvolvimento.
+- A conclusão de uma unidade de trabalho não encerra o conhecimento que a fundamenta.
+- Requisitos, decisões e implementações devem ser rastreáveis quando a rastreabilidade tiver utilidade real.
+- Segurança, privacidade e confiabilidade não são melhorias opcionais que podem ser adiadas indiscriminadamente.
+- O processo deve reduzir ambiguidades e facilitar a entrega, não produzir burocracia.
+
+### 2. Fundamentos metodológicos
+
+#### 2.1. Desenvolvimento iterativo, incremental, evolutivo e adaptativo
+
+Larman e Basili [R01] descrevem a história do desenvolvimento iterativo e incremental, anterior ao Manifesto Ágil [R02]. Tom Gilb [R04] fundamenta a entrega evolutiva na obtenção de resultados e no aprendizado. O problema da cascata rígida é pressupor conhecimento antecipado de requisitos e soluções, não a existência de análise, design e testes.
+
+| Conceito | Significado | Exemplo ilustrativo |
+| --- | --- | --- |
+| Iterativo | Revisar e aperfeiçoar uma solução existente. | Melhorar a busca por documentos. |
+| Incremental | Acrescentar uma capacidade ou ampliar seu alcance. | Adicionar renovação de empréstimos a um catálogo de biblioteca. |
+| Evolutivo | Rever soluções, requisitos e estruturas conforme o aprendizado. | Substituir um mecanismo de armazenamento inadequado. |
+| Adaptativo | Alterar o planejamento em resposta a novas informações. | Priorizar compatibilidade com um ambiente de uso relevante. |
+| Orientado a valor | Selecionar trabalho pelo resultado que proporciona. | Reduzir o tempo necessário para localizar e reservar um livro. |
+
+A analogia de Henrik Kniberg [R03] distingue componentes isolados de soluções inicialmente utilizáveis. O propósito é obter valor e aprendizado cedo, não obrigar cada commit ou tarefa técnica a constituir uma entrega independente.
+
+```mermaid
+flowchart TD
+    N[Necessidade relativamente estável] --> A
+    subgraph S[Componentes isolados]
+        direction LR
+        A[Roda] --> B[Chassi] --> C[Motor] --> D[Veículo utilizável]
+    end
+    N --> E
+    subgraph I[Incrementos utilizáveis]
+        direction LR
+        E[Solução básica] --> F[Solução aprimorada] --> G[Solução mais abrangente]
+    end
+    E -. aprendizado .-> F
+    F -. aprendizado .-> G
+```
+
+#### 2.2. Engenharia de requisitos em ambientes ágeis
+
+RE@Agile do IREB [R05] e *An “agile” lifecycle for requirements* [R06] tratam da maturação contínua de requisitos. Descoberta, especificação, validação e verificação se sobrepõem. Validar é avaliar se o requisito é adequado à necessidade; verificar é avaliar se a implementação o satisfaz.
+
+Requisitos funcionais descrevem comportamentos. Requisitos de qualidade descrevem propriedades como segurança, usabilidade e desempenho. Restrições delimitam soluções aceitáveis. Requisitos continuam aplicáveis depois de encerradas as tarefas que os implementaram.
+
+#### 2.3. Use-Case 2.0
+
+Use-Case 2.0, de Ivar Jacobson, Ian Spence e colaboradores [R07], relaciona casos de uso à entrega incremental. Os cenários são detalhados conforme as fatias selecionadas.
+
+Caso de uso: interação de um ator com o sistema para alcançar um objetivo. Cenário: caminho normal, alternativo ou excepcional. Slice: recorte coerente de cenários, especificação, implementação e verificação, não uma camada técnica.
+
+```mermaid
+flowchart TD
+    UC[Use Case: emprestar um livro]
+    UC --> C1[Cenário: empréstimo presencial]
+    UC --> C2[Cenário: reserva antecipada]
+    UC --> C3[Cenário: renovação online]
+    UC --> C4[Cenário: exemplar indisponível]
+    C1 --> S1[Slice: empréstimo presencial e validação de disponibilidade]
+    C4 --> S1
+    C2 --> S2[Slice: reserva antecipada]
+    C3 --> S3[Slice: renovação online]
+    S1 --> V1[Entrega inicial]
+    S2 --> V2[Entrega posterior]
+    S3 --> V3[Entrega posterior]
+```
+
+Cenários de falha e requisitos essenciais de segurança devem integrar a fatia correspondente quando necessários para torná-la utilizável e segura. Não se deve entregar o caminho de sucesso de um empréstimo e adiar a verificação indispensável de disponibilidade e autorização apenas para reduzir o escopo.
+
+O caso de uso permanece enquanto as fatias evoluem. Um relato da Ivar Jacobson International sobre um banco norte-americano [R08] ilustra o refinamento progressivo de cenários (relato do fornecedor, não avaliação independente).
+
+#### 2.4. User Story Mapping
+
+Jeff Patton [R09] organiza atividades do usuário horizontalmente e alternativas e recortes de entrega verticalmente. O mapa identifica lacunas e experiências completas; não é uma segunda fonte de requisitos.
+
+| Recorte ilustrativo | Localizar | Identificar leitor | Solicitar | Acompanhar |
+| --- | --- | --- | --- | --- |
+| Inicial | Buscar por título | Identificar cadastro | Registrar empréstimo | Consultar prazo |
+| Próximo | Filtrar catálogo | Reutilizar perfil | Reservar exemplar | Renovar empréstimo |
+| Posterior | Recomendar títulos | Gerenciar consentimento | Entrar em fila | Receber notificações |
+
+**Mapa de histórias e cortes de entrega**
+
+```mermaid
+flowchart TD
+    A[Localizar] --- B[Identificar leitor] --- C[Solicitar] --- D[Acompanhar]
+    A --> A1[Buscar título]
+    B --> B1[Identificar cadastro]
+    C --> C1[Registrar empréstimo]
+    D --> D1[Consultar prazo]
+    A1 --> A2[Filtrar catálogo]
+    B1 --> B2[Reutilizar perfil]
+    C1 --> C2[Reservar exemplar]
+    D1 --> D2[Renovar empréstimo]
+    A1 -.- B1 -.- C1 -.- D1
+    A2 -.- B2 -.- C2 -.- D2
+```
+
+Cada linha pontilhada ilustra uma possível composição de release, não uma dependência de implementação.
+
+#### 2.5. Impact Mapping e objetivos orientados a resultados
+
+Gojko Adzic [R10] propõe relacionar objetivos, atores, impactos e entregas. O objetivo explica por que investir. O ator identifica quem influencia o resultado. O impacto descreve uma mudança desejável de comportamento. As entregas são alternativas para produzir essa mudança.
+
+```mermaid
+flowchart TD
+    G[Por quê: reduzir o esforço para obter livros]
+    G --> A[Quem: leitor]
+    A --> I1[Como: encontrar livros com menos etapas]
+    A --> I2[Como: reduzir deslocamentos improdutivos]
+    I1 --> F1[O quê: filtros de catálogo]
+    I1 --> F2[O quê: busca por título]
+    I2 --> F3[O quê: reserva online]
+    I2 --> F4[O quê: aviso de disponibilidade]
+```
+
+#### 2.6. Continuous Discovery
+
+Teresa Torres [R11] relaciona resultados, oportunidades, soluções e experimentos na Opportunity Solution Tree. Uso real, entrevistas, protótipos e feedback permitem investigar hipóteses. Não apresentar benefício hipotético como resultado medido.
+
+**Descoberta contínua**
+
+```mermaid
+flowchart TD
+    R[Resultado desejado] --> O1[Oportunidade: encontrar exemplar]
+    R --> O2[Oportunidade: evitar deslocamento]
+    O1 --> S1[Busca por título]
+    O1 --> S2[Filtros]
+    O2 --> S3[Reserva online]
+    S1 --> T1[Teste de protótipo]
+    S3 --> T2[Entrevista e teste de fluxo]
+    T1 -. aprendizado .-> O1
+    T2 -. aprendizado .-> O2
+```
+
+A Opportunity Solution Tree organiza hipóteses, não comprova automaticamente sua validade.
+
+#### 2.7. Roadmap orientado a objetivos e detalhamento progressivo
+
+O GO Product Roadmap de Roman Pichler [R12] organiza a direção do produto por resultados. Progressive Elaboration e Rolling Wave Planning [R13] orientam o refinamento conforme aumenta o conhecimento. Riscos elevados podem justificar análise antecipada.
+
+| Horizonte | O que se espera conhecer | O que não se espera |
+| --- | --- | --- |
+| Now | Objetivo, escopo suficientemente claro, riscos, critérios de aceitação e trabalho selecionado. | Especificação de todos os detalhes de implementação antes de começar. |
+| Next | Problema, resultado desejado, alternativas e dependências relevantes. | Estimativas rígidas ou compromissos prematuros de data. |
+| Later | Direção estratégica, oportunidades e hipóteses que merecem revisão futura. | Backlog detalhado de tarefas técnicas que talvez nunca sejam necessárias. |
+
+**Detalhamento progressivo**
+
+```mermaid
+flowchart LR
+    L[Later: direção] --> N[Next: resultados e alternativas]
+    N --> W[Now: critérios e trabalho]
+    W --> D[Entrega e avaliação]
+    D -. evidências .-> N
+    D -. revisão estratégica .-> L
+```
+
+Quanto mais distante o horizonte, menor tende a ser o nível de detalhe. Riscos de segurança e decisões irreversíveis podem justificar exceções.
+
+#### 2.8. Shape Up e escopo delimitado
+
+Shape Up, de Ryan Singer [R14], delimita problemas, investimento aceitável, soluções preliminares, riscos e exclusões antes de selecionar trabalho. Adota-se esse princípio sem exigir os ciclos de seis semanas da Basecamp.
+
+**Delimitação de investimento e escopo**
+
+```mermaid
+flowchart TD
+    P[Problema] --> A[Appetite: investimento aceitável]
+    A --> S[Shape: solução preliminar e exclusões]
+    S --> R[Riscos e decisão de investimento]
+    R --> B[Construção com escopo variável]
+    B --> V[Verificação e entrega]
+```
+
+A adoção de uma prática de delimitação não exige a adoção integral do Shape Up.
+
+#### 2.9. Arquitetura evolutiva e documentação viva
+
+Martin Fowler [R15] discute design evolutivo. *Building Evolutionary Architectures* [R16] aborda restrições verificáveis. Living Documentation [R17] e Specification by Example [R18] relacionam documentação, comportamento e verificação.
+
+Contratos, fronteiras, segurança e reversibilidade podem exigir análise antecipada. Arquitetura hexagonal e interfaces de provedores devem atender necessidades reais, não abstrações hipotéticas. Testes podem proteger propriedades arquiteturais durante a evolução.
+
+ADRs [R19] registram contexto, decisão e consequências. Uma decisão aceita preserva seu conteúdo histórico. Mudanças materiais devem gerar outro ADR relacionado ao anterior.
+
+**Arquitetura, documentação e critérios verificáveis**
+
+```mermaid
+flowchart LR
+    Q[Atributo de qualidade] --> C[Restrição verificável]
+    C --> T[Teste ou fitness function]
+    T --> CI[Validação contínua]
+    A[ADR e especificação] --> C
+    CI -. evidência .-> A
+```
+
+Os mecanismos de verificação devem corresponder ao risco. Um teste isolado não comprova toda a arquitetura.
+
+#### 2.10. Kanban, fluxo e feedback
+
+Kanban [R20] orienta visualização de fluxo, políticas e limites de trabalho em andamento. Scrum [R21] oferece referências para objetivos e incrementos sem exigir seus papéis. Dean Leffingwell [R22] discute níveis de granularidade de requisitos, sem obrigar a adoção de SAFe.
+
+**Fluxo e feedback**
+
+```mermaid
+flowchart LR
+    B[Backlog] --> R[Ready]
+    R --> I[In Progress: limite WIP]
+    I --> V[Review: limite WIP]
+    V --> D[Done]
+    D -. medir fluxo e rever políticas .-> B
+```
+
+O quadro visualiza trabalho temporário. Conhecimento e especificações vigentes ficam fora das métricas de WIP.
+
+### 3. Modelo de informação e taxonomia
+
+#### 3.1. Três categorias de issues
+
+| Category | Responsabilidade | Duração típica | Pergunta central |
+| --- | --- | --- | --- |
+| Knowledge | Explicar conhecimento, métodos, arquitetura e decisões. | Duradoura, revisável ou histórica. | O que precisamos compreender e por quê? |
+| Specification | Definir objetivos, capacidades, comportamentos e restrições. | Duradoura e evolutiva. | O que o produto é, pretende ser ou deve fazer? |
+| Work Item | Acompanhar trabalho delimitado de descoberta, implementação ou mudança. | Temporária. | O que precisamos fazer e quando estará concluído? |
+
+```mermaid
+flowchart TD
+    GH[GitHub Issues]
+    GH --> K[Knowledge]
+    GH --> S[Specification]
+    GH --> W[Work Item]
+    K --> K1[Methodology, Glossary, Reference]
+    K --> K2[Architecture, ADR]
+    S --> S1[Vision, Actor, Product Goal]
+    S --> S2[Capability, Use Case, Feature, Requirement]
+    S --> S3[Roadmap]
+    W --> W1[Epic, Use-Case Slice, User Story]
+    W --> W2[Enhancement, Task, Bug]
+    W --> W3[Research, Specification Change]
+    K1 --> KD[Conhecimento duradouro]
+    K2 --> KD
+    S1 --> SD[Especificação evolutiva]
+    S2 --> SD
+    S3 --> SD
+    W1 --> WT[Trabalho com conclusão]
+    W2 --> WT
+    W3 --> WT
+```
+
+#### 3.2. Tipos de issue e limites de responsabilidade
+
+| Type | Category | Deve representar | Não deve representar |
+| --- | --- | --- | --- |
+| Methodology | Knowledge | Processo e governança. | Tarefa de configuração. |
+| Glossary | Knowledge | Vocabulário compartilhado. | Requisitos completos. |
+| Reference | Knowledge | Síntese e fontes. | Decisão não aprovada. |
+| Architecture | Knowledge | Fronteiras, componentes e contratos. | Lista de tarefas. |
+| ADR | Knowledge | Uma decisão contextualizada. | Arquitetura inteira. |
+| Vision | Specification | Propósito e limites estratégicos. | Lista de features. |
+| Actor | Specification | Papel externo ao sistema. | Cadastro pessoal. |
+| Product Goal | Specification | Resultado desejado. | Solução sem justificativa. |
+| Capability | Specification | Capacidade do produto. | Módulo técnico. |
+| Use Case | Specification | Interação para um objetivo. | Lista de endpoints. |
+| Feature | Specification | Funcionalidade delimitada. | Tarefa de implementação. |
+| Requirement | Specification | Comportamento, propriedade ou restrição verificável. | Desejo vago. |
+| Roadmap | Specification | Direção e horizontes. | Cronograma rígido. |
+| Epic | Work Item | Iniciativa delimitada. | Área permanente. |
+| Use-Case Slice | Work Item | Recorte verificável de caso de uso. | Caso de uso permanente. |
+| User Story | Work Item | Necessidade selecionável para entrega. | Persona ou restrição transversal. |
+| Enhancement | Work Item | Melhoria de comportamento. | Especificação permanente. |
+| Task | Work Item | Trabalho delimitado. | Iniciativa sem fim. |
+| Bug | Work Item | Divergência observável. | Preferência não validada. |
+| Research | Work Item | Investigação delimitada. | Repositório de links. |
+| Specification Change | Work Item | Revisão de especificação. | A própria especificação. |
+
+São 21 tipos, incluindo Bug, Task e Feature. Milestones e releases são recursos nativos. Testes vivem prioritariamente no código. Simplificar quando útil.
+
+#### 3.3. Níveis de abstração e relações
+
+Visão e objetivos orientam capacidades; casos de uso e features detalham comportamentos; requisitos os restringem; slices e tasks orientam a implementação e os testes. A abstração é uma tendência de estabilidade, não uma hierarquia universal. Uma feature pode servir a vários casos de uso, e um requisito pode restringir todo o sistema. Sub-issues representam composição; referências cruzadas, outras relações.
+
+### 4. Arquitetura da informação no GitHub
+
+#### 4.1. Responsabilidade de cada recurso
+
+| Recurso | Finalidade |
+| --- | --- |
+| Issues | Conhecimento, especificações e trabalho. |
+| Types e Issue Fields | Tipo e metadados semânticos. |
+| Labels | Classificações transversais. |
+| Sub-issues | Composição com um pai direto. |
+| Dependencies | Bloqueios reais. |
+| Cross-references | Relações semânticas adicionais. |
+| Projects | Views, planejamento e execução. |
+| Milestones | Trabalho de uma entrega delimitada. |
+| Pull Requests | Revisão de alterações versionadas. |
+| Git, Tags e Releases | Código, testes, versões e snapshots. |
+| Templates e Forms | Criação consistente de issues. |
+| Discussions | Debate exploratório, quando habilitado. |
+
+```mermaid
+flowchart LR
+    subgraph Repo[Repositório]
+        I[Issues] -. trabalho .-> PR[Pull Requests]
+        I -. planejamento .-> M[Milestones]
+        PR --> G[Git: código e testes]
+        G --> R[Tags e Releases]
+        T[Templates] --> I
+    end
+    subgraph P[Project do usuário ou organização]
+        F[Campos e filtros]
+        F --> V1[Knowledge Base]
+        F --> V2[Product Specifications]
+        F --> V3[Backlog e Board]
+        F --> V4[Roadmap e Releases]
+    end
+    I <--> F
+    M -. agrupamento .-> F
+```
+
+O Project moderno pertence a uma conta ou organização e pode ser associado ao repositório [G01, G02]. Não duplica as issues exibidas em várias views.
+
+#### 4.2. Fonte de verdade e visibilidade
+
+O corpo da issue é a referência do comportamento pretendido. Comentários preservam discussões. Código e testes evidenciam o estado implementado. Investigar divergências. Documentação diretamente acoplada ao código permanece versionada com ele, sem duplicar fatos normativos.
+
+Não registrar segredos, credenciais, dados pessoais ou vulnerabilidades sigilosas em issues públicas. Um Project privado não torna privada uma issue pública. Utilizar divulgação responsável [G19].
+
+#### 4.3. Identidade, títulos e referências
+
+O número da issue é o identificador primário. Usar `#123`, `owner/repo#123` ou URL completa. IDs conceituais são opcionais. Títulos permanentes nomeiam entidades; títulos de trabalho descrevem mudanças. Não repetir estados e versões no título.
+
+#### 4.4. Hierarquia e relações semânticas
+
+Sub-issues são apropriadas quando um item possui um pai natural. O GitHub admite até 100 filhos diretos e até oito níveis de aninhamento [G06]. Esses limites são capacidades da ferramenta, não metas de organização. Preferir árvores rasas, normalmente com até dois ou três níveis úteis.
+
+```mermaid
+flowchart TD
+    subgraph Spec[Hierarquia duradoura]
+        C[Capability: Library loans]
+        C --> U[Use Case: Borrow a book]
+        C --> F[Feature: Book reservations]
+    end
+    subgraph Work[Hierarquia temporária]
+        E[Epic: Initial borrowing experience]
+        E --> S[Use-Case Slice: Borrow an available copy]
+        S --> T1[Task: loan form]
+        S --> T2[Task: availability and eligibility checks]
+        S --> T3[Task: integration tests]
+    end
+    S -. implements .-> U
+    T1 -. affects .-> F
+    R[Requirement: Check copy availability] -. constrains .-> U
+    T2 -. satisfies .-> R
+```
+
+Uma issue tem apenas um pai direto. Uma Slice sob uma Epic referencia o Use Case no corpo. Não misturar filhos permanentes e temporários sob um pai cujo progresso represente conclusão. Progresso de sub-issues não é cobertura funcional.
+
+| Relação | Origem e destino típicos | Representação |
+| --- | --- | --- |
+| Parent / Child | Capability e especificação pertencente, ou Epic e Slice/Task. | Sub-issue nativa. |
+| Supports | Feature e Use Case ou Goal. | Referência no corpo. |
+| Implements | Slice ou Task e Specification. | Referência no corpo. |
+| Satisfies | Trabalho e Requirement. | Referência no corpo e evidência técnica. |
+| Constrains | Requirement e Feature/Use Case/Capability. | Referência no corpo. |
+| Affects | Bug, Enhancement ou Change e entidade afetada. | Referência no corpo. |
+| Verifies | Teste, verificação ou PR e Requirement. | Link para evidência. |
+| Supersedes | Nova Specification ou ADR e anterior. | Referência explícita, atualizando a anterior. |
+| Blocked by / Blocking | Trabalho que depende efetivamente de outro trabalho. | Dependência nativa [G07]. |
+| Related to | Entidades relacionadas sem bloqueio obrigatório. | Referência no corpo. |
+
+Relações semânticas são convenções no corpo Markdown, não links tipados nativos. Exemplo: `Implements: #24`, `Satisfies: #31`, `Related to: #19`. A reciprocidade não é garantida automaticamente.
+
+Dependência nativa representa impedimento real. Uma especificação aberta não bloqueia automaticamente trabalho.
+
+### 5. Ciclos de vida independentes
+
+#### 5.1. Estado nativo da issue
+
+| Categoria | Open | Closed |
+| --- | --- | --- |
+| Knowledge | Referência vigente ou em elaboração. | Referência retirada, rejeitada ou substituída, preservada historicamente. |
+| Specification | Especificação em elaboração, proposta, vigente ou em descontinuação. | Especificação rejeitada, retirada ou substituída. |
+| Work Item | Trabalho pendente ou em execução. | Trabalho concluído ou cancelado. |
+
+Não fechar especificação porque foi implementada ou ficou inativa. Criar novo Work Item para melhorias posteriores, salvo conclusão incorreta do mesmo escopo.
+
+#### 5.2. Specification Status
+
+| Estado | Significado | Condição de transição |
+| --- | --- | --- |
+| Draft | Conteúdo em elaboração, ainda sujeito a mudanças substanciais. | Existe informação suficiente para avaliação. |
+| Proposed | Conteúdo apresentado para avaliação. | Revisão, aceitação, retorno a elaboração ou rejeição. |
+| Active | Conteúdo adotado como referência vigente. | Alteração ou retirada deliberada. |
+| Deprecated | Conteúdo ainda relevante durante uma transição, mas em descontinuação. | Substituição, retirada ou reativação. |
+| Superseded | Conteúdo substituído por outra referência identificada. | Encerramento histórico. |
+| Retired | Conteúdo retirado sem substituição direta necessária. | Encerramento histórico. |
+| Rejected | Proposta não adotada. | Encerramento histórico. |
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Proposed
+    Proposed --> Draft
+    Proposed --> Active
+    Proposed --> Rejected
+    Active --> Deprecated
+    Active --> Superseded
+    Active --> Retired
+    Deprecated --> Active
+    Deprecated --> Superseded
+    Deprecated --> Retired
+    Rejected --> [*]
+    Superseded --> [*]
+    Retired --> [*]
+```
+
+Active indica conteúdo adotado, não comportamento disponível. Indicar condições de vigência ou primeira release aplicável quando pertinente.
+
+ADRs podem usar Active para Accepted. Preservar uma única fonte de status e indicar a decisão no corpo.
+
+#### 5.3. Implementation Status
+
+| Estado | Significado | Evidência esperada |
+| --- | --- | --- |
+| Unknown | Estado não avaliado ou evidência insuficiente. | Registrar a incerteza quando relevante. |
+| Not Started | Ausência de implementação confirmada. | Inspeção do código ou trabalho conhecido. |
+| Partial | Parte do comportamento vigente está disponível. | Identificação dos cenários ou requisitos ainda não atendidos. |
+| Implemented | Comportamento dentro do escopo avaliado está disponível. | Código, testes ou verificação apropriada. |
+| Outdated | A implementação corresponde a uma versão anterior da especificação. | Diferença identificada e trabalho relacionado. |
+| Not Applicable | Entidade sem implementação direta. | Não exigir evidência de código. |
+
+Implementation Status compara especificação e implementação, normalmente no branch principal. Identificar versão, commit ou plataforma quando relevantes. Implementado no branch principal não significa publicado.
+
+Não inferir Implemented pelo título de tarefa fechada ou pelo progresso de Epic. Usar evidência e identificar cobertura parcial.
+
+#### 5.4. Work Status
+
+Status do Project representa trabalho. Se adotado o issue status nativo, alinhar os valores. Não usar Status operacional para vigência documental.
+
+| Estado | Significado | Política de saída |
+| --- | --- | --- |
+| Backlog | Trabalho identificado, ainda não selecionado ou suficientemente refinado. | Selecionar para investigação, preparação ou cancelar. |
+| Discovery | Problema, solução ou viabilidade em investigação. | Produzir informação suficiente para decidir. |
+| Ready | Trabalho suficientemente definido para execução. | Selecionar respeitando prioridades e capacidade disponível. |
+| In Progress | Trabalho em execução. | Submeter resultado a revisão ou verificação. |
+| In Review | Resultado em revisão, teste ou validação final. | Aceitar, retornar à execução ou cancelar justificadamente. |
+| Done | Critérios de conclusão satisfeitos. | Fechar como concluído. |
+| Cancelled | Trabalho não será executado no escopo originalmente proposto. | Fechar como não planejado, quando aplicável. |
+
+```mermaid
+stateDiagram-v2
+    [*] --> Backlog
+    Backlog --> Discovery
+    Backlog --> Ready
+    Discovery --> Backlog
+    Discovery --> Ready
+    Ready --> Backlog
+    Ready --> InProgress
+    InProgress --> InReview
+    InReview --> InProgress
+    InReview --> Done
+    Backlog --> Cancelled
+    Discovery --> Cancelled
+    Ready --> Cancelled
+    InProgress --> Cancelled
+    InReview --> Cancelled
+    Done --> [*]
+    Cancelled --> [*]
+```
+
+Discovery não é obrigatório para tarefas simples. Research pode terminar sem código. Bloqueio é ortogonal ao estado e deve usar dependência ou label, não esconder a fase atual.
+
+### 6. Configuração do GitHub Issues e do GitHub Projects
+
+Em 11/11/2026, o GitHub anunciou Issue Types e Issue Fields para contas pessoais [G03]. Em 23/11/2026, anunciou issue statuses e repository boards em public preview [G04]. Não depender de recursos em preview.
+
+#### 6.1. Issue Types
+
+Configurar os tipos em Settings da conta proprietária ou organização, Planning, Issue types [G03, G05]. São compartilhados entre repositórios do proprietário. Reutilizar Bug, Task e Feature. Limite anunciado: 25 tipos.
+
+Ativar inicialmente os tipos realmente necessários. Se não houver customização, usar labels `type:*` como substituto, não em duplicidade. Uma solicitação externa pode ser User Story ou Enhancement; Feature é a especificação permanente.
+
+#### 6.2. Labels
+
+| Label | Uso |
+| --- | --- |
+| `category:knowledge` | Conhecimento duradouro ou histórico. |
+| `category:specification` | Especificações do produto. |
+| `category:work` | Unidades temporárias de trabalho. |
+| `needs-triage` | Item recebido e ainda não classificado ou avaliado. |
+| `needs-info` | Informação necessária para decidir ou executar. |
+| `blocked` | Bloqueio operacional não suficientemente expresso nas dependências, se necessário. |
+| `security` | Assunto público relacionado à segurança, não vulnerabilidade sigilosa. |
+| `breaking-change` | Alteração potencialmente incompatível. |
+| `good first issue` | Trabalho adequado a novos colaboradores. |
+| `help wanted` | Colaboração externa desejada. |
+
+Cada issue possui exatamente uma label `category:*`, derivada do tipo. Essa duplicação deliberada permite filtros fora do Project. Reconciliar tipo e label. Não criar outro campo Category concorrente.
+
+Usar um Issue Field Area (ou labels `area:*`, não ambos). Exemplos: Catalog, Loans, Accounts, Notifications, Storage, UI, Platform, Architecture, Security. Ajustar ao produto real.
+
+#### 6.3. Issue Fields e Project Fields
+
+Issue Fields pertencem à issue e são compartilhados entre Projects. Project Fields pertencem a um Project [G08, G09]. Não duplicar metadados. Reutilizar Priority, Effort e datas padrão quando apropriado.
+
+| Campo | Origem preferida | Tipo | Aplicação | Valores ou política |
+| --- | --- | --- | --- | --- |
+| Type | Issue Type nativo | seleção | Todos | Taxonomia da seção 3. |
+| Category | Label | classificação | Todos | Uma das três labels de categoria. |
+| Specification Status | Issue Field | seleção única | Knowledge e Specification, quando aplicável | Draft, Proposed, Active, Deprecated, Superseded, Retired, Rejected. |
+| Implementation Status | Issue Field | seleção única | Specification com implementação | Unknown, Not Started, Partial, Implemented, Outdated, Not Applicable. |
+| Area | Issue Field | seleção única | Conforme relevância | Área principal, com outras relações no corpo. |
+| Requirement Type | Issue Field | seleção única | Requirement | Functional, Quality, Constraint. |
+| Priority | Issue Field | seleção única | Work Item | P0, P1, P2, P3. |
+| Effort | Issue Field | número ou seleção única | Work Item | Estimativa relativa, por exemplo XS, S, M, L, XL. |
+| Risk | Issue Field | seleção única | Quando relevante | Low, Medium, High. |
+| Severity | Issue Field | seleção única | Bug | Critical, High, Medium, Low. |
+| Status | Project Field ou issue status nativo compatível | seleção única | Work Item | Estados da seção 5.4. |
+| Horizon | Project Field | seleção única | Objetivos, Roadmap, Epics e trabalho planejado | Now, Next, Later. |
+| Iteration | Project Field nativo de iteração | iteração | Work Item | Ciclo selecionado. |
+| Start date | Issue Field ou Project Field | data | Trabalho planejado | Data quando necessária. |
+| Target date | Issue Field ou Project Field | data | Trabalho planejado | Data estimada ou compromisso explicitado. |
+| Milestone | Nativo do repositório | milestone | Work Item | Entrega ou iniciativa delimitada. |
+| Assignees | Nativo | pessoas | Responsável pelo trabalho | Quando houver responsabilidade atribuída. |
+| Parent issue | Nativo | relação | Quando aplicável | Pai direto. |
+| Sub-issue progress | Nativo do Project | progresso | Pais de unidades de trabalho | Indicador auxiliar de fechamento. |
+
+Priority: P0 crítico e imediato, P1 objetivo atual, P2 relevante, P3 opcional. Severity mede gravidade do defeito, não prioridade. Effort mede esforço, Risk mede exposição e incerteza. Campos irrelevantes ficam vazios. Limites documentados: 25 Issue Fields, dez campos fixados por tipo, 50 campos totais por Project, incluindo campos de sistema [G08].
+
+#### 6.4. Criação e associação do Project
+
+1. Criar um Project moderno `Product` na conta ou organização e vinculá-lo ao repositório.
+2. Adicionar as issues e exibir os Issue Fields existentes nas views.
+3. Criar apenas os campos locais necessários, como Status, Horizon e Iteration.
+4. Configurar e salvar layouts, filtros, agrupamentos e ordenações das views.
+5. Revisar automações e testar com especificação vigente, tarefa em execução, concluída e cancelada. [G01, G02, G10, G11]
+
+#### 6.5. Views: organização da mesma base
+
+```mermaid
+flowchart TD
+    P[Product Project] --> K[Knowledge Base e Architecture]
+    P --> S[Specifications e Implementation Coverage]
+    P --> W[Backlog, Board e Current Iteration]
+    P --> R[Goals, Timeline e Releases]
+    W --> ST[Colunas por Status]
+    R --> H[Horizon, Milestone e datas]
+```
+
+Filtros abaixo usam sintaxe de Projects. A interface oferece autocompletar. Valores do mesmo campo representam alternativas; filtros diferentes são combinados. Não há OR arbitrário entre campos [G12]. As views não duplicam issues.
+
+| View | Layout | Filtro inicial | Agrupamento e ordenação |
+| --- | --- | --- | --- |
+| Triage | Table | `label:needs-triage is:open` | Tipo ou categoria, atualizadas recentemente. |
+| Knowledge Base | Table | `label:"category:knowledge" is:open` | Type, depois Title. |
+| Architecture & ADRs | Table | `label:"category:knowledge" type:Architecture,ADR` | Type, estado e data de atualização. |
+| Product Specifications | Table | `label:"category:specification" is:open` | Type ou Area, Specification Status. |
+| Use Cases | Table | `label:"category:specification" type:"Use Case" is:open` | Parent issue ou Area. |
+| Requirements | Table | `label:"category:specification" type:Requirement is:open` | Requirement Type, Area. |
+| Implementation Coverage | Table | `label:"category:specification" is:open` | Implementation Status, Area. |
+| Backlog | Table | `label:"category:work" is:open status:Backlog,Discovery,Ready` | Horizon ou Priority, ordenar por prioridade. |
+| Development Board | Board | `label:"category:work" is:open` | Colunas por Status, com swimlanes por Area se úteis. |
+| Current Iteration | Board ou Table | `label:"category:work" iteration:@current` | Status, Priority. |
+| Goals & Horizons | Table ou Board | `type:"Product Goal",Epic,Roadmap is:open` | Horizon, com Type visível. |
+| Delivery Timeline | Roadmap | `label:"category:work" type:Epic,"Use-Case Slice" is:open` | Milestone, com Start date e Target date ou Iteration. |
+| Releases | Table | `label:"category:work" has:milestone` | Milestone, Status. |
+| Retired Specifications | Table | `label:"category:specification" is:closed` | Specification Status. |
+
+Criar views adicionais por tipo (Capabilities, Features) ou estado fechado (Historical Knowledge, Completed Work), aplicando os mesmos filtros. Ajustar qualificadores pela interface. Labels com dois-pontos podem ser delimitadas por aspas, como `label:"category:work"`. Roadmap temporal usa datas/iterações reais [G10, G11].
+
+Para exibir Done no Board, remover `is:open` e limitar à iteração ou milestone atual. Manter apenas Work Items. Cobertura de implementação deriva de evidências, não do fechamento de issues.
+
+Goals & Horizons comunica intenção sem datas fictícias. Delivery Timeline mostra apenas itens com datas ou iterações conhecidas.
+
+#### 6.6. Automações e invariantes
+
+| Evento | Regra |
+| --- | --- |
+| Issue criada | Classificar, adicionar ao Project e reconciliar categoria com tipo. |
+| Work Item criado | Backlog se não houver estado mais adequado. |
+| Work Item concluído | Done após verificação, não presumir implementação de toda especificação relacionada. |
+| Work Item cancelado | Cancelled e motivo. |
+| Work Item reaberto | Reavaliar estado e escopo. |
+| Specification encerrada | Validar estado terminal, sem definir Done. |
+| PR integrado | Fechar somente trabalho com critérios satisfeitos. |
+| Trabalho concluído antigo | Arquivar se apropriado, nunca arquivar conhecimento vigente por inatividade. |
+
+Se a automação nativa não distinguir categorias ou motivos, desabilitá-la e atualizar manualmente ou por automação específica. Revisar especialmente o workflow padrão que define Done quando itens são fechados [G13]. Não adotar sincronização de issue status em preview se violar os ciclos independentes [G04].
+
+#### 6.7. Arquivamento, remoção e encerramento
+
+Fechar muda o estado da issue. Arquivar retira o item das views ativas e preserva metadados no arquivo. Remover desfaz a associação ao Project [G14].
+
+Preservar histórico. Se arquivar itens, consultar arquivo ou busca do repositório, pois views normais não os exibem. Fixar Methodology ou apontá-la pelo README.
+
+### 7. Planejamento de produto e entregas
+
+#### 7.1. Vision, Goals, Horizons, Milestones e Releases
+
+```mermaid
+flowchart TD
+    V[Vision] --> G[Product Goal]
+    G --> H[Horizon: Now, Next ou Later]
+    G --> C[Capabilities e necessidades]
+    C --> S[Especificações vigentes ou propostas]
+    H --> E[Epic selecionada]
+    S -. referência .-> W[Use-Case Slices e Work Items]
+    E --> W
+    W --> M[Milestone]
+    W --> P[Pull Requests e testes]
+    M --> D{Critérios da entrega satisfeitos?}
+    P --> D
+    D -- Não --> R[Rever escopo, corrigir ou adiar]
+    R --> W
+    D -- Sim --> L[Tag e Release]
+    L --> F[Feedback e avaliação]
+    F -. aprendizado .-> G
+    F -. atualização .-> S
+```
+
+Objetivos e releases possuem relações muitos-para-muitos. Uma issue tem no máximo um milestone nativo. Decompor iniciativas que atravessam versões. Não mover trabalho concluído entre milestones para alterar histórico.
+
+#### 7.2. Exemplo de roadmap evolutivo
+
+| Horizonte | Entrega candidata | Resultado pretendido | Soluções candidatas | Evidência ou critério |
+| --- | --- | --- | --- | --- |
+| Now | v0.1 | Permitir empréstimos de exemplares disponíveis. | Catálogo, identificação do leitor, validação e empréstimo. | Fluxo completo verificado em ambiente suportado. |
+| Next | v0.2 | Reduzir deslocamentos improdutivos. | Reservas e consulta de disponibilidade. | Leitor pode reservar exemplar sem ir à biblioteca. |
+| Next | v0.3 | Facilitar a gestão de empréstimos ativos. | Renovações, prazos e notificações. | Renovação respeita políticas e reservas existentes. |
+| Later | v1.0 | Ampliar o acesso ao acervo de maneira sustentável. | Integração com outras bibliotecas quando justificada. | A definir conforme necessidades e evidências. |
+
+#### 7.3. Iteração, milestone e release não são sinônimos
+
+Iteração é intervalo de foco; milestone agrupa trabalho; release é publicação efetiva. Podem existir várias iterações por release e trabalho concluído sem publicação imediata. Usar Semantic Versioning quando aplicável [R23].
+
+Descrever objetivo, critérios e exclusões do milestone. Omitir data sem compromisso confiável. Encerrar após avaliação de escopo, não simplesmente pelo vencimento.
+
+### 8. Processo de desenvolvimento
+
+#### 8.1. Fluxo de descoberta, especificação, entrega e aprendizado
+
+```mermaid
+flowchart TD
+    A[Identificar necessidade ou oportunidade]
+    B[Definir resultado e atores]
+    C[Investigar alternativas e riscos]
+    D[Refinar especificações e critérios]
+    E[Selecionar uma fatia de trabalho]
+    F[Projetar e implementar]
+    G[Verificar e revisar]
+    H[Entregar]
+    I[Avaliar uso, evidência e feedback]
+    A --> B --> C --> D --> E --> F --> G --> H --> I
+    C -. informação nova .-> B
+    F -. restrição descoberta .-> D
+    G -. problema .-> F
+    I -. aprendizado .-> A
+    I -. revisão .-> D
+```
+
+#### 8.2. Triagem
+
+Triar novas sugestões, buscar duplicatas, verificar escopo, classificar tipo e relacionar especificações existentes. Pedido da comunidade não é requisito aprovado.
+
+Ideia vaga pode permanecer em Discussion ou Backlog. Necessidade plausível pode originar Research, User Story ou Enhancement. Propostas de especificação são Draft ou Proposed.
+
+#### 8.3. Definition of Ready
+
+- O objetivo e o motivo do trabalho são compreensíveis.
+- O escopo e as exclusões relevantes estão delimitados.
+- As especificações relacionadas estão identificadas, quando existentes.
+- Os critérios de aceitação ou conclusão podem ser verificados.
+- As dependências impeditivas e os riscos conhecidos estão identificados.
+- A entrega é proporcional à capacidade disponível ou foi decomposta em unidades adequadas.
+- Para mudanças sensíveis, existe compreensão suficiente dos requisitos de segurança, privacidade, compatibilidade e integridade.
+
+Na execução, limitar trabalho simultâneo conforme capacidade. Para um projeto individual, preferir uma tarefa principal de implementação por vez. Revisar escopo quando surgirem novas necessidades.
+
+#### 8.4. Definition of Done
+
+Done exige critérios satisfeitos e evidências registradas. Para implementação:
+
+- Comportamento esperado implementado dentro do escopo acordado.
+- Critérios de aceitação verificados, incluindo cenários de falha relevantes.
+- Testes adequados adicionados, atualizados e executados.
+- Requisitos transversais aplicáveis verificados.
+- Especificações afetadas atualizadas ou explicitamente relacionadas a uma mudança ainda pendente.
+- Decisões arquiteturais significativas registradas.
+- Código, configuração e documentação técnica revisados conforme o processo do repositório.
+- Limitações e incompatibilidades conhecidas registradas.
+- Pull request, commit, testes ou outra evidência vinculados quando aplicáveis.
+
+Research termina com síntese fundamentada. Specification Change termina com revisão aceita e impactos identificados. Epic termina após avaliar seu objetivo e resolver ou replanejar explicitamente filhos pendentes.
+
+#### 8.5. Pull requests e fechamento de issues
+
+Palavras-chave `Closes`, `Fixes` e `Resolves` podem fechar issues ao integrar PR no branch padrão [G15]. Usar somente para Work Items efetivamente concluídos.
+
+Exemplo:
+
+```markdown
+## Changes
+
+Describe the behavior or technical change.
+
+## Related specifications
+
+- #21: Borrow a book
+- #25: Check copy availability
+
+## Verification
+
+- Describe tests, evidence and limitations.
+
+## Work items
+
+Closes #41
+
+Related to #42
+```
+
+Não escrever `Closes #21` quando #21 for o caso de uso permanente. Não fechar uma Epic automaticamente por causa de um único PR quando outros itens e critérios ainda estiverem pendentes.
+
+### 9. Modelos de issues e critérios de conteúdo
+
+Corpos Markdown copiáveis. Type, Category e estados ficam nos metadados. Títulos são exemplos, cabeçalhos em inglês são convenção. Preencher seções relevantes e substituir placeholders. A seção 3.2 define o que cada tipo deve e não deve representar.
+
+#### 9.1. Methodology
+
+**Categoria:** Knowledge. **Título:** Methodology.
+
+Mudanças metodológicas significativas podem ter Work Items próprios.
+
+```markdown
+## Purpose and scope
+## Principles and foundations
+## Information model
+## Workflow and policies
+## Tools and configuration
+## Examples and templates
+## References
+```
+
+#### 9.2. Glossary
+
+**Categoria:** Knowledge. **Título:** Domain terminology.
+
+Definir o significado no domínio e distinguir termos próximos, como Book, Copy e Loan.
+
+```markdown
+## Scope
+
+| Term | Definition | Distinctions / references |
+| --- | --- | --- |
+| Term | Meaning in this project | Related concepts or issues |
+## Terminology conventions
+```
+
+#### 9.3. Reference
+
+**Categoria:** Knowledge. **Título:** Library catalog search approaches.
+
+Registrar fontes, versões, limites e separar evidência de hipótese.
+
+```markdown
+## Subject and context
+## Findings
+## Limitations and open questions
+## Implications for the project
+## Sources and related issues
+```
+
+#### 9.4. Architecture
+
+**Categoria:** Knowledge. **Título:** Loan service architecture.
+
+Distinguir arquitetura atual verificada da arquitetura pretendida. Referenciar interfaces no código, sem duplicá-las.
+
+```markdown
+## Scope and architectural drivers
+## Current state and intended state
+## Context and boundaries
+## Components and responsibilities
+## Interactions and data flows
+## Quality attributes and constraints
+## Decisions and verification
+## Known limitations
+```
+
+Um diagrama pode representar Application, Catalog Service, Loan Service e banco de dados. Não confundir fronteiras desenhadas com isolamento verificado.
+
+#### 9.5. ADR
+
+**Categoria:** Knowledge. **Título:** ADR: Select the catalog indexing approach.
+
+Uma decisão por ADR. Preservar o conteúdo histórico e usar Supersedes quando houver substituição.
+
+```markdown
+## Context
+## Considered options
+## Decision
+## Consequences
+## Validation and reconsideration
+## Relationships
+
+- Related specifications: #...
+- Supersedes: #... (if applicable)
+- Superseded by: #... (if applicable)
+```
+
+#### 9.6. Vision
+
+**Categoria:** Specification. **Título:** Product vision.
+
+Manter propósito e limites estáveis, sem comprometer funcionalidades ou versões.
+
+```markdown
+## Purpose
+## Intended users
+## Problems and value proposition
+## Product boundaries
+## Principles and success direction
+## Related goals
+```
+
+#### 9.7. Actor
+
+**Categoria:** Specification. **Título:** Library member.
+
+Pode ser papel humano ou sistema externo. Não é cadastro de pessoa.
+
+```markdown
+## Role
+## Goals and context
+## Relevant constraints
+## Related use cases
+```
+
+#### 9.8. Product Goal
+
+**Categoria:** Specification. **Título:** Reduce effort when borrowing books.
+
+Distinguir resultado, hipótese de benefício, solução e métrica observada.
+
+```markdown
+## Desired outcome
+## Motivation and actors
+## Success measures
+## Opportunities and candidate solutions
+## Scope and constraints
+## Relationships
+```
+
+#### 9.9. Capability
+
+**Categoria:** Specification. **Título:** Library loan management.
+
+Não confundir capacidade do usuário com componente ou módulo técnico.
+
+```markdown
+## Purpose
+## Scope
+## Actors and supported goals
+## Use cases and features
+## Applicable constraints
+## Implementation coverage
+```
+
+#### 9.10. Use Case
+
+**Categoria:** Specification. **Título:** Borrow a book.
+
+Descrever interações observáveis. Detalhar cenários progressivamente, incluindo falhas.
+
+```markdown
+## Objective
+## Actors
+
+- Primary actor: #...
+- Supporting actors: #...
+## Preconditions
+## Trigger
+## Main success scenario
+
+1. Describe an actor action.
+2. Describe an observable system response.
+3. Continue until the actor's goal is achieved.
+## Alternative scenarios
+## Exceptional scenarios
+## Postconditions
+## Relationships
+
+- Supported goals and capabilities: #...
+- Related features: #...
+- Applicable requirements: #...
+- Use-case slices: #...
+```
+
+Exemplo: localizar exemplar, identificar leitor, verificar elegibilidade e disponibilidade, registrar empréstimo. Exemplar indisponível impede a operação.
+
+#### 9.11. Feature
+
+**Categoria:** Specification. **Título:** Book reservations.
+
+Manter requisitos locais no corpo e referenciar os compartilhados.
+
+```markdown
+## Purpose
+## Expected behavior
+## Scope and exclusions
+## Functional requirements
+## Quality requirements and constraints
+## Related use cases and capabilities
+## Verification and implementation coverage
+```
+
+#### 9.12. Requirement
+
+**Categoria:** Specification. **Título:** Check copy availability.
+
+Extrair requisito para issue independente quando crítico, transversal ou sujeito a verificação própria.
+
+```markdown
+## Requirement statement
+
+The system shall [observable behavior, required property or constraint].
+## Rationale
+## Applicability
+## Verification criteria
+## Relationships
+
+- Constrains: #...
+- Related requirements: #...
+- Implementation work and evidence: #...
+```
+
+Exemplo funcional: verificar disponibilidade e elegibilidade antes de registrar empréstimo. Exemplo de qualidade: proteger dados pessoais conforme modelo de ameaças explícito. Evitar “totalmente seguro”.
+
+#### 9.13. Roadmap
+
+**Categoria:** Specification. **Título:** Product roadmap.
+
+Referenciar as views e metas, sem duplicar milestones ou prometer datas.
+
+```markdown
+## Direction
+## Now
+## Next
+## Later
+## Dependencies and risks
+## Project views
+## Review policy
+```
+
+#### 9.14. Epic
+
+**Categoria:** Work Item. **Título:** Initial borrowing experience.
+
+Usar sub-issues para trabalho pertencente à iniciativa, com critério de encerramento.
+
+```markdown
+## Objective and expected outcome
+## Motivation
+## Scope and exclusions
+## Success and completion criteria
+## Dependencies and risks
+## Related specifications
+## Work breakdown
+```
+
+#### 9.15. Use-Case Slice
+
+**Categoria:** Work Item. **Título:** Borrow an available copy in person.
+
+Referenciar o Use Case e selecionar cenários suficientes para resultado utilizável e seguro.
+
+```markdown
+## Objective
+## Related use case
+
+- Implements: #...
+## Selected scenarios
+## Scope and exclusions
+## Applicable requirements
+## Acceptance criteria
+
+- [ ] Observable successful behavior is verified.
+- [ ] Relevant failure behavior is verified.
+- [ ] Applicable constraints are satisfied.
+## Dependencies and evidence
+```
+
+Exemplo: exemplar disponível e leitor elegível permitem o empréstimo. Exemplar indisponível ou leitor inelegível impedem a operação. A gravação é atômica.
+
+#### 9.16. User Story
+
+**Categoria:** Work Item. **Título:** Reserve a book from the catalog.
+
+Não duplicar Slice nem inventar necessidade de usuário para tarefa técnica.
+
+```markdown
+## User need
+
+As a [actor], I want [capability], so that [benefit].
+## Context and evidence
+## Scope
+## Acceptance criteria
+
+- [ ] Describe an observable success condition.
+- [ ] Describe relevant alternative or failure conditions.
+## Relationships
+```
+
+#### 9.17. Enhancement
+
+**Categoria:** Work Item. **Título:** Add online renewal to existing loans.
+
+Explicitar diferença entre comportamento atual e pretendido e seus impactos.
+
+```markdown
+## Current behavior
+## Desired improvement
+## Scope and exclusions
+## Affected specifications
+
+- Affects: #...
+- Satisfies: #...
+## Acceptance criteria
+
+- [ ] Verify the new behavior.
+- [ ] Verify relevant existing behavior and compatibility.
+## Verification and dependencies
+```
+
+#### 9.18. Task
+
+**Categoria:** Work Item. **Título:** Implement loan eligibility and availability checks.
+
+Registrar resultado delimitado e evidência. Não exigir narrativa de usuário em trabalho técnico.
+
+```markdown
+## Objective
+## Context
+## Scope
+## Related specifications and work
+## Completion criteria
+
+- [ ] Define verifiable completion conditions.
+## Dependencies and evidence
+```
+
+#### 9.19. Bug
+
+**Categoria:** Work Item. **Título:** Concurrent requests allow duplicate loans for the same copy.
+
+Sanitizar evidências, registrar versão e passos; não presumir a causa.
+
+```markdown
+## Observed behavior
+## Expected behavior
+## Steps to reproduce
+
+1. Describe the initial conditions and actions.
+2. Describe the action that triggers the failure.
+## Environment
+
+- Product version or commit:
+- Platform and relevant configuration:
+## Evidence and impact
+## Related specifications
+
+- Affects: #...
+## Verification criteria
+
+- [ ] The reported failure no longer occurs in the relevant context.
+- [ ] Applicable regression behavior is verified.
+```
+
+#### 9.20. Research
+
+**Categoria:** Work Item. **Título:** Evaluate catalog indexing alternatives.
+
+Definir pergunta, critérios e evidência. Investigar não implica adotar a solução.
+
+```markdown
+## Research question
+## Context and motivation
+## Evaluation criteria
+## Scope and approach
+## Expected deliverable
+## Findings and limitations
+## Relationships
+```
+
+#### 9.21. Specification Change
+
+**Categoria:** Work Item. **Título:** Revise loan eligibility requirements.
+
+Registrar revisão e efeitos; a issue alterada continua sendo a referência normativa.
+
+```markdown
+## Affected specifications
+
+- Affects: #...
+## Current specification
+## Proposed change and rationale
+## Impact assessment
+## Decision and transition
+## Completion criteria
+
+- [ ] The accepted specification is updated.
+- [ ] Relevant relationships and implementation impacts are recorded.
+- [ ] Follow-up work is linked where necessary.
+```
+
+### 10. GitHub Issue Templates, Issue Forms e PR Templates
+
+Templates Markdown usam frontmatter YAML. Issue Forms usam YAML com entradas e validações. Ambos ficam em `.github/ISSUE_TEMPLATE/` na branch padrão [G16, G17].
+
+Usar corpos da seção 9 para os demais tipos. Templates ficam no Git.
+
+#### 10.1. Template Markdown para especificações
+
+Arquivo `.github/ISSUE_TEMPLATE/01-use-case.md`:
+
+```markdown
+---
+name: Use Case
+about: Describe a durable actor-system interaction.
+labels: "category:specification"
+type: "Use Case"
+---
+
+## Objective
+
+## Actors
+
+## Preconditions
+
+## Trigger
+
+## Main success scenario
+
+## Alternative scenarios
+
+## Exceptional scenarios
+
+## Postconditions
+
+## Related specifications
+```
+
+Tipo e label devem existir. Preencher campos após criação ou por automação compatível, sem inventar chaves de frontmatter.
+
+#### 10.2. Template Markdown para trabalho
+
+Reutilizar o frontmatter anterior com `name: Use-Case Slice`, `about` apropriado, `labels: "category:work"` e `type: "Use-Case Slice"`. Utilizar o corpo da seção 9.15.
+
+#### 10.3. Issue Form para relato de bug
+
+Arquivo `.github/ISSUE_TEMPLATE/06-bug.yml`:
+
+```yaml
+name: Bug report
+description: Report an observed deviation from expected behavior.
+labels:
+  - "category:work"
+  - "needs-triage"
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, private keys, or confidential vulnerability details.
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Product version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and sanitized evidence
+    validations:
+      required: false
+  - type: textarea
+    id: related
+    attributes:
+      label: Related specifications and issues
+    validations:
+      required: false
+```
+
+Forms orientam a criação, não validam edições posteriores ou criação por API. Se usar `projects`, informar `OWNER/NUMBER` real [G17].
+
+#### 10.4. Configuração do seletor
+
+Arquivo `.github/ISSUE_TEMPLATE/config.yml`:
+
+```yaml
+blank_issues_enabled: true
+```
+
+Criação livre ajuda mantenedores. Adicionar links de contato apenas se existirem.
+
+#### 10.5. PR Template
+
+Arquivo `.github/PULL_REQUEST_TEMPLATE.md`:
+
+```markdown
+## Purpose and changes
+
+## Related specifications
+
+## Work items
+
+## Verification
+
+## Compatibility, security and limitations
+```
+
+O autor deve usar palavras-chave de fechamento somente para Work Items apropriados, conforme a seção 8. Não inserir `Closes` como prefixo obrigatório de uma lista genérica de referências.
+
+Templates não substituem triagem. Verificar permissões, associação ao Project, tipo, labels e campos. Auto-add depende da configuração.
+
+### 11. Evolução das especificações e preservação histórica
+
+#### 11.1. Alterar o documento existente ou criar outro?
+
+| Situação | Ação preferida |
+| --- | --- |
+| Correção de redação sem mudança de significado | Editar a issue existente. |
+| Novo cenário do mesmo objetivo | Atualizar o Use Case, criar Slice quando necessário. |
+| Alteração da mesma funcionalidade | Atualizar Feature e requisitos, criar Enhancement. |
+| Novo requisito transversal | Criar Requirement quando justificar rastreabilidade independente. |
+| Requisito substituído por outro conceitualmente distinto | Criar novo Requirement e marcar anterior Superseded. |
+| Decisão arquitetural materialmente alterada | Criar novo ADR e relacionar o anterior. |
+| Funcionalidade removida | Registrar Deprecated ou Retired e acompanhar a retirada. |
+| Refatoração sem mudança observável ou normativa | Criar Task, revisar arquitetura quando necessário. |
+| Defeito de implementação | Criar Bug referenciando o comportamento esperado. |
+| Divergência cuja intenção não é conhecida | Investigar antes de alterar código ou especificação. |
+
+O corpo deve representar o conteúdo vigente, não uma sequência de textos contraditórios. Para mudanças relevantes, registrar motivo, relação com a discussão ou decisão, data e versão aplicável. Utilizar comentários como histórico de deliberação, não como lugar exclusivo do requisito aprovado. Não apagar registros históricos de decisões apenas porque foram substituídos.
+
+#### 11.2. Baselines e snapshots
+
+O histórico de edição das issues não equivale ao Git. Uma tag não congela seu conteúdo, e edições de múltiplas issues e código não constituem uma transação atômica. Para preservar o comportamento esperado de uma release, exportar snapshots com tag ou commit, data, IDs, corpos, estados, relações e campos pertinentes. Markdown e manifesto JSON podem complementar-se. Proteger dados sensíveis e registrar inconsistências se houver alterações durante a captura.
+
+```mermaid
+flowchart LR
+    I[Issues vigentes] --> X[Snapshot datado]
+    X --> M[Markdown e JSON]
+    G[Git: código e testes] --> TAG[Tag da release]
+    M --> TAG
+    TAG --> R[Baseline reproduzível]
+```
+
+Capturar antes da tag se o snapshot integrar o commit, ou associá-lo de forma imutável à release. Snapshots são representações históricas derivadas, não segunda fonte normativa. Exportações regulares reduzem dependência do GitHub.
+
+#### 11.3. Rastreabilidade e verificação
+
+Exemplo fictício de rastreabilidade, do objetivo à release:
+
+| Entidade | ID | Relação |
+| --- | --- | --- |
+| Goal | #11 | Reduzir esforço para obter livros. |
+| Capability | #20 | Library loans, suporta #11. |
+| Use Case | #21 | Borrow a book, filho de #20. |
+| Feature | #22 | Book reservations, suporta #21. |
+| Requirement | #25 | Check copy availability, restringe #21. |
+| Epic | #40 | Initial borrowing experience. |
+| Slice | #41 | Filha de #40, implements #21. |
+| Task | #42 | Filha de #41, satisfies #25. |
+| PR | #105 | Fecha #42, referencia #25. |
+| Teste | Arquivo e commit | Verifica #25. |
+| Release | v0.1.0 | Publica mudança e baseline. |
+
+Reavaliar evidências ao alterar especificações. Não exigir vínculo de cada função a um requisito. Rastrear conforme utilidade e risco.
+
+### 12. Antipadrões e revisão da metodologia
+
+Evitar: fechar especificações por implementação ou inatividade, medir progresso com issues permanentes, criar uma issue por sentença, usar Epics como áreas, converter toda relação em hierarquia, aprovar sugestões automaticamente, duplicar requisitos e campos, detalhar tarefas distantes ou confundir PR integrado com release. Revisar bloqueios, inconsistências e custo de manutenção. Limites de trabalho e tempo de ciclo orientam melhorias, não medem valor ou produtividade individual de forma absoluta.
+
+### 13. Referências de aplicação prática
+
+GitLab [E01-E03] documenta mudanças pequenas e iteração. VS Code [E04-E07] publica roadmap, planos de iteração, triagem e uso de milestones e issues. Basecamp [R14] descreve delimitação do investimento e escopo. Kniberg [E08] relata descoberta, construção, publicação e ajustes na Spotify em 2013, sem afirmar que o processo atual seja idêntico. Ivar Jacobson International [R08] ilustra o refinamento de cenários. Fowler [E09] aborda decisões de arquitetura. São referências de adaptação, não garantia de resultados em projetos de software.
+
+### 14. Bibliografia e documentação de referência
+
+#### 14.1. Fundamentos, engenharia de requisitos e produto
+
+- **R01.** LARMAN, Craig. BASILI, Victor R. *Iterative and Incremental Development: A Brief History*. Computer, v. 36, n. 6, p. 47-56, 2003. [DOI: 10.1109/MC.2003.1204375](https://doi.org/10.1109/MC.2003.1204375).
+- **R02.** BECK, Kent et al. *Manifesto for Agile Software Development*, 2001. [Manifesto](https://agilemanifesto.org/) e [princípios](https://agilemanifesto.org/principles.html).
+- **R03.** KNIBERG, Henrik. *Making sense of MVP (Minimum Viable Product)*, 2016. [Crisp's Blog](https://blog.crisp.se/2016/01/25/henrikkniberg/making-sense-of-mvp).
+- **R04.** GILB, Tom. *Principles of Software Engineering Management*. Addison-Wesley, 1988. Fundamentos de Evolutionary Delivery (Evo).
+- **R05.** INTERNATIONAL REQUIREMENTS ENGINEERING BOARD (IREB). *RE@Agile*. [Módulo CPRE](https://cpre.ireb.org/en/concept/agile-re) e [materiais](https://cpre.ireb.org/en/downloads-and-resources/downloads).
+- **R06.** IREB RE Magazine. *An “agile” lifecycle for requirements*, 2015. [Artigo](https://re-magazine.ireb.org/articles/an-agile-lifecycle-for-requirements).
+- **R07.** JACOBSON, Ivar et al. *Use-Case 2.0: The Guide to Succeeding with Use Cases*. [Use Cases: The Ultimate Guide](https://www.ivarjacobson.com/publications/articles/use-cases-ultimate-guide) e [recursos](https://www.ivarjacobson.com/use-case-resources).
+- **R08.** IVAR JACOBSON INTERNATIONAL. *Case Study at a Major US Bank*. [Relato](https://www.ivarjacobson.com/publications/case-studies/case-study-major-us-bank).
+- **R09.** PATTON, Jeff. *User Story Mapping: Discover the Whole Story, Build the Right Product*. O'Reilly Media, 2014. [Apresentação de User Story Mapping, 2008](https://jpattonassociates.com/user-story-mapping-presentation/).
+- **R10.** ADZIC, Gojko. *Impact Mapping: Making a Big Impact with Software Products and Projects*, 2012. [Site oficial](https://www.impactmapping.org/) e [livro](https://www.impactmapping.org/book.html).
+- **R11.** TORRES, Teresa. *Continuous Discovery Habits: Discover Products that Create Customer Value and Business Value*, 2021. [Product Talk](https://www.producttalk.org/).
+- **R12.** PICHLER, Roman. *The GO Product Roadmap*. [Método e template](https://www.romanpichler.com/tools/the-go-product-roadmap) e [artigo](https://www.romanpichler.com/blog/goal-oriented-agile-product-roadmap/).
+- **R13.** PROJECT MANAGEMENT INSTITUTE. *A Guide to the Project Management Body of Knowledge (PMBOK Guide)*, 6. ed., 2017. Progressive Elaboration e Rolling Wave Planning.
+- **R14.** SINGER, Ryan. *Shape Up: Stop Running in Circles and Ship Work that Matters*. Basecamp, 2019. [Livro online](https://basecamp.com/shapeup).
+- **R15.** FOWLER, Martin. *Is Design Dead?* [Artigo](https://martinfowler.com/articles/designDead.html).
+- **R16.** FORD, Neal. PARSONS, Rebecca. KUA, Patrick. SADALAGE, Pramod. *Building Evolutionary Architectures: Automated Software Governance*. 2. ed., O'Reilly Media.
+- **R17.** MARTRAIRE, Cyrille. *Living Documentation: Continuous Knowledge Sharing by Design*. Addison-Wesley, 2019.
+- **R18.** ADZIC, Gojko. *Specification by Example: How Successful Teams Deliver the Right Software*. Manning, 2011.
+- **R19.** NYGARD, Michael. *Documenting Architecture Decisions*, 2011. [Artigo](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions). Ver também [ADR community](https://adr.github.io/) e [Architecture Decision Record, Martin Fowler](https://martinfowler.com/bliki/ArchitectureDecisionRecord.html).
+- **R20.** ANDERSON, David J. *Kanban: Successful Evolutionary Change for Your Technology Business*. Blue Hole Press, 2010. Ver também [The Kanban Guide](https://kanbanguides.org/).
+- **R21.** SCHWABER, Ken. SUTHERLAND, Jeff. *The Scrum Guide*, 2020. [Guia oficial](https://scrumguides.org/).
+- **R22.** LEFFINGWELL, Dean. *Agile Software Requirements: Lean Requirements Practices for Teams, Programs, and the Enterprise*. Addison-Wesley, 2011.
+- **R23.** PRESTON-WERNER, Tom. *Semantic Versioning 2.0.0*. [Especificação](https://semver.org/).
+
+#### 14.2. Blogs de engenharia e processos publicados
+
+- **E01.** GITLAB. [Engineering Principles](https://handbook.gitlab.com/handbook/engineering/development/principles/).
+- **E02.** GITLAB. [Values: Iteration](https://handbook.gitlab.com/handbook/values/#iteration).
+- **E03.** GITLAB. [Product Handbook](https://handbook.gitlab.com/handbook/product/), incluindo Product Principles e processos de produto.
+- **E04.** MICROSOFT. VS Code. [Development Process](https://github.com/microsoft/vscode/wiki/Development-Process).
+- **E05.** MICROSOFT. VS Code. [Issue Tracking](https://github.com/microsoft/vscode/wiki/Issue-Tracking) e [Issues Triaging](https://github.com/microsoft/vscode/wiki/Issues-Triaging).
+- **E06.** MICROSOFT. VS Code. [Iteration Plans](https://github.com/microsoft/vscode/wiki/Iteration-Plans).
+- **E07.** MICROSOFT. VS Code. [Roadmap](https://github.com/microsoft/vscode/wiki/Roadmap/).
+- **E08.** KNIBERG, Henrik. *How Spotify builds products*, 2013. [Crisp's Blog](https://blog.crisp.se/2013/01/13/henrikkniberg/how-spotify-builds-products). Ver também [Spotify Engineering](https://engineering.atspotify.com/).
+- **E09.** FOWLER, Martin. [Agile Software Guide](https://martinfowler.com/agile.html). Ver também [Scaling the Practice of Architecture, Conversationally](https://martinfowler.com/articles/scaling-architecture-conversationally.html).
+
+#### 14.3. Documentação do GitHub
+
+Referências de configuração reunidas em dezembro de 2026. Reavaliar disponibilidade, limites, preview, permissões e APIs antes de aplicar. A presença de um link não comprova que todos os recursos estejam habilitados na conta.
+
+- **G01.** [About Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects).
+- **G02.** [Quickstart for Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/quickstart-for-projects).
+- **G03.** [Issue types and fields are available for personal accounts, 11/11/2026](https://github.blog/changelog/2026-11-11-issue-types-and-fields-are-available-for-personal-accounts/).
+- **G04.** [Issue statuses and repository boards are in public preview, 23/11/2026](https://github.blog/changelog/2026-11-23-issue-statuses-and-repository-boards-are-in-public-preview/) e [About issue statuses](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses).
+- **G05.** [Managing issue types](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/managing-issue-types).
+- **G06.** [Adding sub-issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues).
+- **G07.** [Creating issue dependencies](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies).
+- **G08.** [Managing issue fields](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/managing-issue-fields).
+- **G09.** [About issue fields in projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields/about-issue-fields).
+- **G10.** [Changing the layout of a view](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/changing-the-layout-of-a-view).
+- **G11.** [Customizing the roadmap layout](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-roadmap-layout).
+- **G12.** [Filtering projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects).
+- **G13.** [Using the built-in automations](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-built-in-automations).
+- **G14.** [Archiving items automatically](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/archiving-items-automatically).
+- **G15.** [Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
+- **G16.** [Configuring issue templates for your repository](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository).
+- **G17.** [Syntax for issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms).
+- **G18.** [Creating diagrams with Mermaid](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams).
+- **G19.** [Configuring private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository).
+- **G20.** [About parent issue and sub-issue progress fields](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields/about-parent-issue-and-sub-issue-progress-fields).
+- **G21.** [Planning and tracking with Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects).
+
+Diagramas Mermaid são renderizados nas issues [G18].
+
+
+#### 14.4. Catálogo comentado de aplicação
+
+A tabela complementa a bibliografia: cada linha explica o que a fonte oferece, por que importa, como aplicá-la e quando consultá-la. Os códigos apontam para as entradas bibliográficas acima. As orientações são sínteses próprias, não citações literais nem afirmações de conformidade. Os diagramas das seções anteriores integram as abordagens por finalidade, em vez de repetir diagramas para cada página de documentação.
+
+| Ref. | O que é | Por que | Como aplicar | Quando |
+| --- | --- | --- | --- | --- |
+| R01 | Desenvolvimento iterativo e incremental, história documentada | Explica que iterações antecedem o movimento ágil e permitem aprender antes de completar todo o sistema. | Planejar incrementos de ponta a ponta, inspecionar resultados e corrigir hipóteses. | Ao escolher ou revisar o ciclo de desenvolvimento. |
+| R02 | Manifesto e princípios ágeis | Prioriza colaboração, software em funcionamento e resposta a mudanças, sem eliminar planejamento. | Transformar princípios em políticas de entrega, feedback e revisão. | Durante a definição e a avaliação do processo. |
+| R03 | MVP e analogia dos incrementos utilizáveis | Evita confundir componentes incompletos com valor entregue. | Escolher a menor solução segura que permita testar a necessidade e evoluí-la. | Ao delimitar uma primeira entrega ou nova capacidade. |
+| R04 | Evolutionary Delivery | Orienta entregas por resultados mensuráveis e aprendizado. | Definir medidas de sucesso, pequenos incrementos e validação de resultados. | Em iniciativas de risco ou escopo incerto. |
+| R05 | RE@Agile | Mantém a disciplina de requisitos em ambientes adaptativos. | Refinar requisitos continuamente, validar com stakeholders e verificar implementação. | Durante descoberta, planejamento e desenvolvimento. |
+| R06 | Ciclo de vida de requisitos | Distingue a vigência do requisito da conclusão de tarefas. | Manter requisitos aplicáveis e acompanhar separadamente trabalho e implementação. | Ao modelar estados de especificação e manutenção. |
+| R07 | Use-Case 2.0 | Permite fatiar interações significativas em entregas verificáveis. | Definir objetivo, atores e cenários; selecionar slices completas, incluindo exceções essenciais. | Quando o comportamento envolve fluxos de interação. |
+| R08 | Caso de aplicação de casos de uso | Ilustra a prática em uma organização real, segundo relato do fornecedor. | Comparar o refinamento de cenários com as necessidades locais, sem assumir causalidade. | Ao avaliar aplicabilidade de Use-Case 2.0. |
+| R09 | User Story Mapping | Expõe lacunas na jornada e evita um backlog unidimensional. | Mapear atividades horizontalmente, ordenar alternativas verticalmente e cortar releases coerentes. | Antes de priorizar jornadas e releases. |
+| R10 | Impact Mapping | Evita tratar funcionalidades como objetivos em si. | Relacionar objetivo, atores, impactos comportamentais e entregas candidatas. | Ao decidir se uma funcionalidade merece investimento. |
+| R11 | Continuous Discovery Habits | Reduz incerteza sobre necessidades e soluções. | Investigar oportunidades, formular hipóteses, prototipar e testar com usuários. | Continuamente, sobretudo antes de decisões difíceis de reverter. |
+| R12 | GO Product Roadmap | Comunica resultados desejados sem prometer uma lista fixa de funcionalidades. | Definir objetivos, medidas e possíveis entregas por horizonte. | Ao planejar versões e revisar a direção. |
+| R13 | Progressive Elaboration e Rolling Wave Planning | Reduz desperdício de detalhamento prematuro. | Detalhar o trabalho próximo e manter o distante como hipótese ou objetivo. | Em cada revisão de horizonte, considerando riscos de longo prazo. |
+| R14 | Shape Up | Delimita investimento e escopo com espaço para decisões da equipe. | Definir problema, appetite, solução preliminar, riscos e exclusões. | Antes de comprometer uma iniciativa com orçamento de esforço. |
+| R15 | Evolutionary Design | Permite ajustar design sem assumir que arquitetura emerge automaticamente. | Refatorar com testes, reduzir acoplamento e revisar decisões. | Quando necessidades ou evidências tornam o design atual inadequado. |
+| R16 | Evolutionary Architecture | Protege atributos arquiteturais durante mudanças. | Definir fitness functions, testes de arquitetura e limites verificáveis. | Ao estabelecer e evoluir restrições de qualidade. |
+| R17 | Living Documentation | Reduz divergências entre conhecimento e sistema. | Atualizar especificações com mudanças, gerar evidências e evitar fontes normativas concorrentes. | Em cada alteração que afeta conhecimento vigente. |
+| R18 | Specification by Example | Transforma expectativas ambíguas em exemplos verificáveis. | Colaborar sobre exemplos representativos e automatizar verificações úteis. | Ao refinar comportamentos e critérios de aceitação. |
+| R19 | Architecture Decision Records | Preserva motivos, alternativas e consequências das decisões. | Registrar uma decisão por ADR, vincular evidências e substituir decisões materiais por novos ADRs. | Quando uma decisão tem consequências arquiteturais relevantes. |
+| R20 | Kanban | Torna fluxo, bloqueios e trabalho em andamento observáveis. | Visualizar estados, limitar WIP, acompanhar tempo de ciclo e melhorar políticas. | Na gestão contínua de unidades de trabalho. |
+| R21 | Scrum Guide | Fornece conceitos de objetivos, incrementos e inspeção. | Adotar Scrum integralmente se adequado, ou aproveitar conceitos sem rotular o processo parcial como Scrum. | Ao avaliar cadência e organização de equipes. |
+| R22 | Agile Software Requirements | Relaciona níveis de requisitos e planejamento em diferentes escalas. | Separar objetivos, capacidades e trabalho sem exigir toda a hierarquia de um framework. | Ao decidir granularidade e rastreabilidade. |
+| R23 | Semantic Versioning | Comunica compatibilidade de uma API pública definida. | Identificar alterações incompatíveis, funcionalidades compatíveis e correções; documentar política para 0.x. | Ao estabelecer política de release e compatibilidade. |
+| E01 | GitLab: Engineering Principles | Exemplos publicados de decisões e práticas de engenharia. | Selecionar princípios pertinentes e verificar adequação ao contexto. | Ao definir políticas de contribuição e engenharia. |
+| E02 | GitLab: Iteration | Incentiva mudanças pequenas e aprendizado rápido. | Dividir mudanças grandes e validar entregas menores. | Ao refinar escopo e revisar PRs. |
+| E03 | GitLab: Product Handbook | Mostra processos públicos de produto. | Comparar políticas de priorização e descoberta com a realidade da equipe. | Ao estabelecer responsabilidades de produto. |
+| E04 | VS Code: Development Process | Exemplifica planejamento e entrega em software público. | Relacionar iterações, issues, milestones e validação sem copiar escala ou cadência. | Ao desenhar o fluxo de desenvolvimento. |
+| E05 | VS Code: Issue Tracking e Triaging | Demonstra classificação e triagem de contribuições. | Adotar regras de classificação, evidência, duplicatas e encaminhamento. | Ao receber issues e revisar backlog. |
+| E06 | VS Code: Iteration Plans | Mostra como comunicar foco e progresso de ciclos. | Publicar objetivos e trabalho selecionado, com revisão ao final do ciclo. | No planejamento de iterações. |
+| E07 | VS Code: Roadmap | Demonstra comunicação de direção de produto. | Publicar temas e objetivos, atualizando conforme aprendizado. | Ao revisar estratégia e horizontes. |
+| E08 | Spotify: How Spotify Builds Products | Relato histórico de descoberta, construção, entrega e ajustes. | Estudar o ciclo de aprendizado e adaptar somente práticas úteis. | Ao investigar processos de experimentação; não presumir vigência atual. |
+| E09 | Martin Fowler: Agile Software Guide e arquitetura conversacional | Relaciona práticas ágeis e decisões distribuídas de arquitetura. | Consultar artigos específicos e discutir decisões com quem conhece o contexto. | Ao estabelecer processo e governança técnica. |
+| G01 | About Projects | Define o papel de um Project. | Criar uma base de planejamento com itens vinculados a issues. | Ao escolher como acompanhar trabalho. |
+| G02 | Quickstart for Projects | Descreve o início da configuração. | Criar Project e testar itens e views iniciais. | Na configuração inicial. |
+| G03 | Issue Types e Issue Fields em contas pessoais | Referência de anúncio e disponibilidade. | Verificar disponibilidade e permissões na conta antes de configurar tipos. | Quando adotar metadados nativos. |
+| G04 | Issue statuses e repository boards | Documenta a evolução de recursos e seu estado de disponibilidade. | Verificar status atual do recurso; não depender de preview para invariantes. | Ao avaliar sincronização de estados. |
+| G05 | Managing Issue Types | Explica tipos configuráveis. | Criar os tipos necessários sem afetar indevidamente outros repositórios do proprietário. | Ao definir taxonomia. |
+| G06 | Adding Sub-Issues | Documenta composição de issues. | Criar pai e filhos quando existir pertencimento real. | Ao decompor entregas ou especificações. |
+| G07 | Creating Issue Dependencies | Documenta bloqueios nativos. | Registrar dependência apenas quando impedir avanço do trabalho. | Ao planejar dependências e desbloqueio. |
+| G08 | Managing Issue Fields | Explica metadados da própria issue. | Configurar campos semânticos e valores válidos; verificar escopo e limites. | Ao definir estados e propriedades. |
+| G09 | About Issue Fields in Projects | Relaciona metadados das issues e Projects. | Exibir campos existentes nas views, evitando duplicação. | Ao integrar taxonomia e planejamento. |
+| G10 | Changing the Layout of a View | Documenta visualizações de uma mesma base. | Selecionar tabela, quadro ou layout adequado ao objetivo. | Ao configurar views. |
+| G11 | Customizing the Roadmap Layout | Explica a visualização temporal. | Usar datas e iterações reais para visualizar entregas planejadas. | Quando existir planejamento temporal suficiente. |
+| G12 | Filtering Projects | Descreve filtros e qualificadores. | Separar conhecimento, especificação e trabalho por filtros testados. | Ao preparar cada visualização. |
+| G13 | Using Built-in Automations | Documenta automações disponíveis. | Configurar automações que preservem categorias e ciclos independentes. | Ao automatizar manutenção do Project. |
+| G14 | Archiving Items Automatically | Explica arquivamento de itens. | Arquivar somente itens cuja retirada das views seja intencional. | Ao revisar trabalho histórico; não arquivar especificações vigentes por inatividade. |
+| G15 | Linking a Pull Request to an Issue | Documenta vínculo e fechamento de issues. | Usar palavras de fechamento apenas para unidades de trabalho concluídas. | Ao revisar ou integrar PRs. |
+| G16 | Configuring Issue Templates | Documenta templates do repositório. | Criar modelos Markdown e seletor de tipos de solicitação. | Ao padronizar criação de issues. |
+| G17 | Syntax for Issue Forms | Documenta formulários YAML. | Usar campos exigidos somente quando realmente necessários. | Ao estruturar relatos e entradas repetitivas. |
+| G18 | Creating Diagrams with Mermaid | Documenta diagramas nativos em Markdown. | Criar diagramas de fluxo, relações e estados e verificar renderização. | Ao explicar relações que seriam menos claras em prosa. |
+| G19 | Private Vulnerability Reporting | Documenta um canal privado de vulnerabilidades. | Configurar divulgação responsável e evitar publicar segredos ou detalhes sensíveis. | Antes de receber relatos de segurança. |
+| G20 | Parent Issue and Sub-Issue Progress Fields | Explica progresso por filhos. | Usar progresso como indicador auxiliar somente para pais de trabalho. | Ao acompanhar decomposição de entregas. |
+| G21 | Planning and Tracking with Projects | Índice de documentação do produto. | Consultar a documentação específica e confirmar capacidades disponíveis. | Em alterações de configuração ou automação. |
+
+### 15. Síntese
+
+Especificações representam o produto. Work Items representam mudanças. Milestones representam entregas planejadas, releases identificam publicações, roadmap comunica direção, Knowledge preserva contexto e aprendizado.
+
+Avaliar o processo por clareza, entrega de resultados e custo de manutenção, não pelo número de issues ou fidelidade a um framework.

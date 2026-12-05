@@ -16,12 +16,12 @@ for (const [, id] of definitions) {
   if (ids.has(id)) errors.push('Duplicate check ID: ' + id);
   ids.add(id);
 }
-for (let chapter = 1; chapter <= 25; chapter++) {
+for (let chapter = 1; chapter <= 26; chapter++) {
   if (!new RegExp('^## ' + chapter + '\\.', 'm').test(text)) {
     errors.push('Missing numbered chapter ' + chapter);
   }
 }
-for (const key of ['## Anexo A', '## Anexo K', '## Anexo L', '## Anexo M', '## Anexo N', '## Anexo O']) {
+for (const key of ['## Anexo A', '## Anexo K', '## Anexo L', '## Anexo M', '## Anexo N', '## Anexo O', '## Anexo P']) {
   if (!text.includes(key)) errors.push('Missing integrated annex: ' + key);
 }
 for (const [, destination] of text.matchAll(/\]\(([^)\s]+)(?:\s+[^)]*)?\)/g)) {
